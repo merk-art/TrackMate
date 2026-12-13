@@ -1,0 +1,89 @@
+/*1. Basic Page Settings */
+*{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body{
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    background: rgb(9, 226, 9);
+    color: #17251d;
+    padding: 20px;
+}
+
+/*2. Header */
+header{
+    background: #2055be;
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+/*3. Main dashboard */
+main{
+    max-width: 600px;
+    margin: auto;
+    text-align: center;
+    padding: 20px;
+}
+
+main h2 {
+    margin-bottom: 12px;
+}
+
+main p {
+    color: #0b0c0b;
+    margin-bottom: 25px;
+}
+
+/*4.Buttons */
+button{
+    background: #0501dd;
+    color: white;
+    border: none;
+    padding: 15px 22px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    margin: 8px;
+}
+
+button:hover {
+    background: #000001;
+}
+
+/* Activity buttons*/
+.activity-buttons {
+    margin:20px;
+}
+
+/*Tracker section*/
+.tracker {
+    background: white;
+    padding: 25px;
+    margin-top: 30px;
+    border-radius: 15px;
+    box-shadow: 0 30px 12px rgba(0,0,0,0.08);
+}
+
+#timer {
+    font-size: 38px;
+    font-weight: bold;
+    color: #011009;
+    margin: 25px 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.timer-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
