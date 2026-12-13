@@ -166,8 +166,8 @@ locationBtn.addEventListener("click" , function() {
 
         {
             enableHighAccuracy: false,
-            timeout: 15000,
-            maximumAge: 0
+            timeout: 60000,
+            maximumAge: 30000
         }
 
     );
