@@ -1,4 +1,5 @@
 
+
 // ======================================
 // TRACKMATE - JAVASCRIPT
 // ======================================
@@ -11,6 +12,7 @@ const cyclingBtn = document.getElementById("cycling-btn");
 
 const activityStatus = document.getElementById("activity-status");
 const timerDisplay = document.getElementById("timer");
+const distanceDisplay = document.getElementById("distance");
 
 const startBtn = document.getElementById("start-btn");
 const pauseBtn = document.getElementById("pause-btn");
@@ -18,9 +20,6 @@ const resetBtn = document.getElementById("reset-btn");
 
 const locationBtn = document.getElementById("location-btn");
 const locationStatus = document.getElementById("location-status");
-
-const startTrackingBtn = document.getElementById("start-tracking-btn");
-const stopTrackingBtn = document.getElementById("stop-tracking-btn");
 
 
 // 2. CREATE VARIABLES
@@ -32,10 +31,15 @@ let timerInterval = null;
 
 let watchId = null;
 
+let totalDistance = 0;
+let previousPosition = null;
+
 
 // 3. SELECT WALKING OR CYCLING
 
 walkingBtn.addEventListener("click", function() {
+
+    if (timerInterval !== null) return;
 
     selectedActivity = "walking";
 
@@ -46,6 +50,8 @@ walkingBtn.addEventListener("click", function() {
 
 cyclingBtn.addEventListener("click", function() {
 
+    if (timerInterval !== null) return;
+
     selectedActivity = "cycling";
 
     activityStatus.textContent = "🚴‍♂️ Cycling selected";
@@ -53,7 +59,7 @@ cyclingBtn.addEventListener("click", function() {
 });
 
 
-// 4. DISPLAY TIMER
+// 4. UPDATE TIMER DISPLAY
 
 function updateTimer() {
 
@@ -71,7 +77,169 @@ function updateTimer() {
 }
 
 
-// 5. START TIMER
+// 5. UPDATE DISTANCE DISPLAY
+
+function updateDistance() {
+
+    distanceDisplay.textContent =
+        totalDistance.toFixed(2) + " km";
+
+}
+
+
+// 6. CALCULATE DISTANCE USING HAVERSINE FORMULA
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+
+    const earthRadius = 6371;
+
+    const toRadians = function(degrees) {
+
+        return degrees * (Math.PI / 180);
+
+    };
+
+    const latitudeDifference =
+        toRadians(lat2 - lat1);
+
+    const longitudeDifference =
+        toRadians(lon2 - lon1);
+
+    const a =
+        Math.sin(latitudeDifference / 2) ** 2 +
+        Math.cos(toRadians(lat1)) *
+        Math.cos(toRadians(lat2)) *
+        Math.sin(longitudeDifference / 2) ** 2;
+
+    const c = 2 * Math.atan2(
+        Math.sqrt(a),
+        Math.sqrt(1 - a)
+    );
+
+    return earthRadius * c;
+
+}
+
+
+// 7. START GPS TRACKING
+
+function startGpsTracking() {
+
+    if (watchId !== null) return;
+
+    if (!navigator.geolocation) {
+
+        locationStatus.textContent =
+            "GPS is not supported by this browser.";
+
+        return;
+
+    }
+
+    locationStatus.textContent = "Starting GPS tracking...";
+
+    watchId = navigator.geolocation.watchPosition(
+
+        function(position) {
+
+            const currentPosition = {
+
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                accuracy: position.coords.accuracy,
+                timestamp: position.timestamp
+
+            };
+
+            locationStatus.textContent =
+                "GPS active. Accuracy: " +
+                Math.round(currentPosition.accuracy) + " metres";
+
+            console.log("GPS UPDATE:", currentPosition);
+
+            // Ignore readings with poor accuracy
+
+            if (currentPosition.accuracy > 30) {
+
+                console.log("GPS reading ignored: poor accuracy");
+
+                return;
+
+            }
+
+            // Compare current position with previous position
+
+            if (previousPosition !== null) {
+
+                const segmentDistance = calculateDistance(
+
+                    previousPosition.latitude,
+                    previousPosition.longitude,
+
+                    currentPosition.latitude,
+                    currentPosition.longitude
+
+                );
+
+                const timeDifference =
+                    (currentPosition.timestamp -
+                    previousPosition.timestamp) / 1000;
+
+                if (timeDifference > 0) {
+
+                    const estimatedSpeed =
+                        (segmentDistance / timeDifference) * 3600;
+
+                    // Ignore tiny movements and implausible GPS jumps
+
+                    if (
+                        segmentDistance >= 0.002 &&
+                        estimatedSpeed <= 60
+                    ) {
+
+                        totalDistance += segmentDistance;
+
+                        updateDistance();
+
+                        console.log(
+                            "Distance:",
+                            totalDistance.toFixed(3),
+                            "km"
+                        );
+
+                    }
+
+                }
+
+            }
+
+            previousPosition = currentPosition;
+
+        },
+
+        function(error) {
+
+            locationStatus.textContent =
+                "GPS Error: " + error.message;
+
+            console.log("GPS ERROR:", error);
+
+        },
+
+        {
+
+            enableHighAccuracy: true,
+            timeout: 60000,
+            maximumAge: 0
+
+        }
+
+    );
+
+}
+
+
+// 8. START TIMER AND GPS TOGETHER
 
 startBtn.addEventListener("click", function() {
 
@@ -83,13 +251,12 @@ startBtn.addEventListener("click", function() {
 
     }
 
-    if (timerInterval !== null) {
+    if (timerInterval !== null) return;
 
-        return;
+    activityStatus.textContent =
+        selectedActivity + " in progress!";
 
-    }
-
-    activityStatus.textContent = selectedActivity + " in progress!";
+    startGpsTracking();
 
     timerInterval = setInterval(function() {
 
@@ -102,7 +269,7 @@ startBtn.addEventListener("click", function() {
 });
 
 
-// 6. PAUSE TIMER
+// 9. PAUSE TIMER AND GPS
 
 pauseBtn.addEventListener("click", function() {
 
@@ -110,12 +277,26 @@ pauseBtn.addEventListener("click", function() {
 
     timerInterval = null;
 
+    if (watchId !== null) {
+
+        navigator.geolocation.clearWatch(watchId);
+
+        watchId = null;
+
+    }
+
+    // Avoid calculating distance across a paused period
+
+    previousPosition = null;
+
     activityStatus.textContent = "Activity paused";
+
+    locationStatus.textContent = "GPS tracking paused.";
 
 });
 
 
-// 7. RESET TIMER
+// 10. RESET ACTIVITY
 
 resetBtn.addEventListener("click", function() {
 
@@ -123,16 +304,33 @@ resetBtn.addEventListener("click", function() {
 
     timerInterval = null;
 
+    if (watchId !== null) {
+
+        navigator.geolocation.clearWatch(watchId);
+
+        watchId = null;
+
+    }
+
     seconds = 0;
+
+    totalDistance = 0;
+
+    previousPosition = null;
 
     updateTimer();
 
+    updateDistance();
+
     activityStatus.textContent = "Activity reset";
+
+    locationStatus.textContent =
+        "Location not detected yet.";
 
 });
 
 
-// 8. FIND LOCATION ONCE
+// 11. FIND LOCATION ONCE
 
 locationBtn.addEventListener("click", function() {
 
@@ -169,131 +367,22 @@ locationBtn.addEventListener("click", function() {
 
         function(error) {
 
-            console.log("GPS ERROR:", error.code);
-
-            console.log("Message:", error.message);
-
-            if (error.code === 1) {
-
-                locationStatus.textContent =
-                    "Permission denied. Check browser settings.";
-
-            }
-
-            else if (error.code === 2) {
-
-                locationStatus.textContent =
-                    "Location unavailable. Check location settings.";
-
-            }
-
-            else if (error.code === 3) {
-
-                locationStatus.textContent =
-                    "Location request timed out. Try again.";
-
-            }
-
-            else {
-
-                locationStatus.textContent =
-                    "Unknown location error.";
-
-            }
-
-        },
-
-        {
-            enableHighAccuracy: false,
-            timeout: 60000,
-            maximumAge: 30000
-        }
-
-    );
-
-});
-
-
-// 9. START CONTINUOUS GPS TRACKING
-
-function startTracking() {
-
-    if (watchId !== null) {
-
-        return;
-
-    }
-
-    if (!navigator.geolocation) {
-
-        locationStatus.textContent =
-            "GPS is not supported by this browser.";
-
-        return;
-
-    }
-
-    locationStatus.textContent = "Starting GPS tracking...";
-
-    watchId = navigator.geolocation.watchPosition(
-
-        function(position) {
-
-            const latitude = position.coords.latitude;
-
-            const longitude = position.coords.longitude;
-
-            locationStatus.textContent =
-                `Tracking... Latitude: ${latitude}, Longitude: ${longitude}`;
-
-            console.log("GPS TRACKING UPDATE");
-
-            console.log("Latitude:", latitude);
-
-            console.log("Longitude:", longitude);
-
-            console.log("Accuracy:", position.coords.accuracy, "metres");
-
-        },
-
-        function(error) {
-
             locationStatus.textContent =
                 "GPS Error: " + error.message;
 
-            console.log("Tracking error:", error);
+            console.log("GPS ERROR:", error);
 
         },
 
         {
+
             enableHighAccuracy: true,
             timeout: 60000,
-            maximumAge: 0
+            maximumAge: 30000
+
         }
 
     );
-
-}
-
-
-// 10. START TRACKING BUTTON
-
-startTrackingBtn.addEventListener("click", startTracking);
-
-
-// 11. STOP TRACKING BUTTON
-
-stopTrackingBtn.addEventListener("click", function() {
-
-    if (watchId !== null) {
-
-        navigator.geolocation.clearWatch(watchId);
-
-        watchId = null;
-
-        locationStatus.textContent = "GPS tracking stopped.";
-
-    }
 
 });
 
