@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrackMate</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>TrackMate</h1>
+        <p>Your movement, your journey.</p>
+    </header>
+
+    <main>
+        <h2>Welcome back!</h2>
+
+        <p>Ready for your next adventure?</p>
+
+        <div class="activity-buttons">
+        
+
+        <button id="walking-btn">🚶‍♂️ Walking</button>
+
+        <button id="cycling-btn">🚴‍♂️ Cycling</button>
+        </div>
+        <h3 id="activity-status">No activity selected</h3>
+
+        <section class="tracker">
+            <h2>Activity Timer</h2>
+
+            <div id="timer">00:00:00</div>
+
+            <div class="timer-buttons">
+                <button id="start-btn">Start</button>
+                <button id="pause-btn">Pause</button>
+                <button id="reset-btn">Reset</button>
+            </div>
+
+        </section>
+
+        <section class ="gps-section">
+            <h2>My Location</h2>
+
+            <button id="location-btn">
+                Find My Location
+            </button>
+
+            <p id="location-status">
+                Location not detected yet.
+            </p>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+    
+</body>
+</html>
