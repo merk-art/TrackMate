@@ -15,6 +15,7 @@ let selectedActivity = "";
 
 let seconds = 0;
 let timerInterval = null;
+let watchId = null;
 
 //3. select walking or cycling
 
@@ -116,6 +117,9 @@ locationBtn.addEventListener("click" , function() {
     }
 
     locationStatus.textContent = "Finding your location...";
+
+    const startTrackingBtn = document.getElementById("start-tracking-btn");
+const stopTrackingBtn = document.getElementById("stop-tracking-btn");
 
     //Request current location
 
