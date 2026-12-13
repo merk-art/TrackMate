@@ -121,6 +121,33 @@ locationBtn.addEventListener("click" , function() {
     const startTrackingBtn = document.getElementById("start-tracking-btn");
 const stopTrackingBtn = document.getElementById("stop-tracking-btn");
 
+function startTracking() {
+    if (navigator.geolocation) {
+        watchId = navigator.geolocation.watchPosition(
+            function(position) {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                locationStatus.textContent =
+                    `Tracking... Latitude: ${latitude}, Longitude: ${longitude}`;
+            },
+            function(error) {
+                locationStatus.textContent =
+                    "GPS Error: " + error.message;
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 60000,
+                maximumAge: 0
+            }
+        );
+    } else {
+        locationStatus.textContent =
+            "Geolocation is not supported by this browser.";
+    }
+}
+startTrackingBtn.addEventListener("click", startTracking);
+
     //Request current location
 
     navigator.geolocation.getCurrentPosition(
