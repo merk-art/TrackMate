@@ -1,5 +1,4 @@
 
-
 // ======================================
 // TRACKMATE - JAVASCRIPT
 // ======================================
@@ -189,6 +188,11 @@ function startGpsTracking() {
 
                     const estimatedSpeed =
                         (segmentDistance / timeDifference) * 3600;
+
+                        locationStatus.textContent =
+    "GPS accuracy: " + currentPosition.accuracy.toFixed(1) +
+    "m | Segment: " + (segmentDistance * 1000).toFixed(1) +
+    "m | Speed: " + estimatedSpeed.toFixed(1) + " km/h";
 
                     // Ignore tiny movements and implausible GPS jumps
 
