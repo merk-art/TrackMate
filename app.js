@@ -20,6 +20,8 @@ const resetBtn = document.getElementById("reset-btn");
 const locationBtn = document.getElementById("location-btn");
 const locationStatus = document.getElementById("location-status");
 
+const gpsDebug = document.getElementById("gps-debug");
+
 
 // 2. CREATE VARIABLES
 
@@ -157,8 +159,14 @@ function startGpsTracking() {
             console.log("GPS UPDATE:", currentPosition);
 
             // Ignore readings with poor accuracy
-
+             gpsDebug.textContent =
+             "GPS accuracy: " + currentPosition.accuracy.toFixed(1) + " metres";
+           
             if (currentPosition.accuracy > 30) {
+
+                locationStatus.textContent =
+                "GPS signal weak. Accuracy: " +
+                currentPosition.accuracy.toFixed(1) + " metres. Waiting for better signal...";
 
                 console.log("GPS reading ignored: poor accuracy");
 
@@ -188,11 +196,15 @@ function startGpsTracking() {
 
                     const estimatedSpeed =
                         (segmentDistance / timeDifference) * 3600;
+                        gpsDebug.textContent =
+                    "Accuracy: " + currentPosition.accuracy.toFixed(1) + " m" +
+                    " | Segment: " + (segmentDistance * 1000).toFixed(1) + " m" +
+                    " | Speed: " + estimatedSpeed.toFixed(1) + " km/h";
 
-                        locationStatus.textContent =
-    "GPS accuracy: " + currentPosition.accuracy.toFixed(1) +
-    "m | Segment: " + (segmentDistance * 1000).toFixed(1) +
-    "m | Speed: " + estimatedSpeed.toFixed(1) + " km/h";
+                        gpsDebug.textContent =
+                        "GPS accuracy: " + currentPosition.accuracy.toFixed(1) +
+                        "m | Segment: " + (segmentDistance * 1000).toFixed(1) +
+                        "m | Speed: " + estimatedSpeed.toFixed(1) + " km/h";
 
                     // Ignore tiny movements and implausible GPS jumps
 
